@@ -5,6 +5,7 @@ import { Layout } from "@/components/layout";
 import { CardVisual } from "@/components/card-visual";
 import { TransactionList } from "@/components/transaction-list";
 import { FuelFillupDialog } from "@/components/fuel-fillup-dialog";
+import { FuelStats } from "@/components/fuel-stats";
 import { ChevronLeft, Fuel } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -92,6 +93,13 @@ export default function CardDetailPage() {
                 </div>
               )}
             </div>
+
+            {isFuel && (
+              <div>
+                <h2 className="text-xl font-bold mb-4 border-b border-border pb-2">Fuel Summary</h2>
+                <FuelStats transactions={transactions} currency={card.currency} />
+              </div>
+            )}
 
             <div>
               <div className="flex items-center justify-between mb-4 border-b border-border pb-2">
