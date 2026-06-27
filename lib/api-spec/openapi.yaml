@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Multi-Currency Wallet API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: cards
+    description: Card management (credit, debit, fuel cards)
+  - name: accounts
+    description: Bank account management (BSB/account, international)
+  - name: transactions
+    description: Transaction history
+  - name: currencies
+    description: Currency and exchange rates
+  - name: dashboard
+    description: Dashboard summaries and aggregates
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,326 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /cards:
+    get:
+      operationId: listCards
+      tags: [cards]
+      summary: List all cards
+      responses:
+        "200":
+          description: List of cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+    post:
+      operationId: createCard
+      tags: [cards]
+      summary: Add a new card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardInput"
+      responses:
+        "201":
+          description: Card created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+
+  /cards/{id}:
+    get:
+      operationId: getCard
+      tags: [cards]
+      summary: Get card by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCard
+      tags: [cards]
+      summary: Update card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardUpdate"
+      responses:
+        "200":
+          description: Updated card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+    delete:
+      operationId: deleteCard
+      tags: [cards]
+      summary: Remove a card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /accounts:
+    get:
+      operationId: listAccounts
+      tags: [accounts]
+      summary: List all bank accounts
+      responses:
+        "200":
+          description: List of accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BankAccount"
+    post:
+      operationId: createAccount
+      tags: [accounts]
+      summary: Add a bank account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccountInput"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      tags: [accounts]
+      summary: Get account by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAccount
+      tags: [accounts]
+      summary: Update account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccountUpdate"
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+    delete:
+      operationId: deleteAccount
+      tags: [accounts]
+      summary: Remove an account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions
+      parameters:
+        - name: cardId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: accountId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: offset
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Record a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Transaction created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get transaction by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /currencies:
+    get:
+      operationId: listCurrencies
+      tags: [currencies]
+      summary: List supported currencies with rates
+      responses:
+        "200":
+          description: Currency list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Currency"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get wallet overview summary
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-transactions:
+    get:
+      operationId: getRecentTransactions
+      tags: [dashboard]
+      summary: Get recent transactions across all sources
+      responses:
+        "200":
+          description: Recent transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /dashboard/spending-by-category:
+    get:
+      operationId: getSpendingByCategory
+      tags: [dashboard]
+      summary: Get spending grouped by category
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SpendingCategory"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +364,281 @@ components:
       required:
         - status
 
+    Card:
+      type: object
+      required: [id, label, cardType, network, last4, currency, balance, color, isDefault, createdAt]
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        cardType:
+          type: string
+          enum: [credit, debit, fuel, prepaid]
+        network:
+          type: string
+          enum: [visa, mastercard, amex, other]
+        last4:
+          type: string
+        holderName:
+          type: string
+        expiryMonth:
+          type: integer
+        expiryYear:
+          type: integer
+        currency:
+          type: string
+        balance:
+          type: number
+        creditLimit:
+          type: ["number", "null"]
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CardInput:
+      type: object
+      required: [label, cardType, network, last4, currency]
+      properties:
+        label:
+          type: string
+        cardType:
+          type: string
+          enum: [credit, debit, fuel, prepaid]
+        network:
+          type: string
+          enum: [visa, mastercard, amex, other]
+        last4:
+          type: string
+        holderName:
+          type: string
+        expiryMonth:
+          type: integer
+        expiryYear:
+          type: integer
+        currency:
+          type: string
+        balance:
+          type: number
+        creditLimit:
+          type: ["number", "null"]
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    CardUpdate:
+      type: object
+      properties:
+        label:
+          type: string
+        balance:
+          type: number
+        creditLimit:
+          type: ["number", "null"]
+        color:
+          type: string
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    BankAccount:
+      type: object
+      required: [id, label, accountType, currency, balance, isDefault, createdAt]
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        accountType:
+          type: string
+          enum: [domestic, international]
+        bankName:
+          type: ["string", "null"]
+        accountHolderName:
+          type: ["string", "null"]
+        bsb:
+          type: ["string", "null"]
+        accountNumber:
+          type: ["string", "null"]
+        iban:
+          type: ["string", "null"]
+        swiftBic:
+          type: ["string", "null"]
+        routingNumber:
+          type: ["string", "null"]
+        currency:
+          type: string
+        balance:
+          type: number
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BankAccountInput:
+      type: object
+      required: [label, accountType, currency]
+      properties:
+        label:
+          type: string
+        accountType:
+          type: string
+          enum: [domestic, international]
+        bankName:
+          type: ["string", "null"]
+        accountHolderName:
+          type: ["string", "null"]
+        bsb:
+          type: ["string", "null"]
+        accountNumber:
+          type: ["string", "null"]
+        iban:
+          type: ["string", "null"]
+        swiftBic:
+          type: ["string", "null"]
+        routingNumber:
+          type: ["string", "null"]
+        currency:
+          type: string
+        balance:
+          type: number
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    BankAccountUpdate:
+      type: object
+      properties:
+        label:
+          type: string
+        bankName:
+          type: ["string", "null"]
+        balance:
+          type: number
+        isDefault:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+
+    Transaction:
+      type: object
+      required: [id, amount, currency, type, category, description, date, createdAt]
+      properties:
+        id:
+          type: integer
+        cardId:
+          type: ["integer", "null"]
+        accountId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        type:
+          type: string
+          enum: [debit, credit, transfer, refund]
+        category:
+          type: string
+          enum: [fuel, groceries, dining, transport, shopping, utilities, entertainment, healthcare, travel, transfer, other]
+        description:
+          type: string
+        merchant:
+          type: ["string", "null"]
+        date:
+          type: string
+        createdAt:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [amount, currency, type, category, description, date]
+      properties:
+        cardId:
+          type: ["integer", "null"]
+        accountId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        type:
+          type: string
+          enum: [debit, credit, transfer, refund]
+        category:
+          type: string
+          enum: [fuel, groceries, dining, transport, shopping, utilities, entertainment, healthcare, travel, transfer, other]
+        description:
+          type: string
+        merchant:
+          type: ["string", "null"]
+        date:
+          type: string
+
+    Currency:
+      type: object
+      required: [code, name, symbol, rateToAUD]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        rateToAUD:
+          type: number
+        flag:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalBalanceAUD, totalCards, totalAccounts, totalTransactionsThisMonth, totalSpentThisMonth, totalReceivedThisMonth]
+      properties:
+        totalBalanceAUD:
+          type: number
+        totalCards:
+          type: integer
+        totalAccounts:
+          type: integer
+        totalTransactionsThisMonth:
+          type: integer
+        totalSpentThisMonth:
+          type: number
+        totalReceivedThisMonth:
+          type: number
+        currencyBreakdown:
+          type: array
+          items:
+            type: object
+            required: [currency, balance, balanceAUD]
+            properties:
+              currency:
+                type: string
+              balance:
+                type: number
+              balanceAUD:
+                type: number
+
+    SpendingCategory:
+      type: object
+      required: [category, total, count, percentage]
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+        count:
+          type: integer
+        percentage:
+          type: number

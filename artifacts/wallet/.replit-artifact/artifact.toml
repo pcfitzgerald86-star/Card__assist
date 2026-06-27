@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Multi-Currency Wallet"
+version = "1.0.0"
+id = "artifacts/wallet"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24583
+
+[services.development]
+run = "pnpm --filter @workspace/wallet run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wallet", "run", "build" ]
+publicDir = "artifacts/wallet/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24583"
+BASE_PATH = "/"
